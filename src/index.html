@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Sora:wght@200;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body data-mode="work">
+
+  <!-- Title bar -->
+  <div class="titlebar">
+    <div class="titlebar-drag"></div>
+    <button class="titlebar-btn btn-minimize" id="btn-minimize" title="最小化">
+      <svg width="12" height="12" viewBox="0 0 12 12"><rect y="5" width="12" height="1.5" rx="0.75" fill="currentColor"/></svg>
+    </button>
+    <button class="titlebar-btn btn-close" id="btn-close" title="关闭">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- Top icons -->
+  <div class="top-icons">
+    <button class="icon-btn" id="btn-stats" title="统计">
+      <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="10" width="4" height="8" rx="1" fill="currentColor" opacity="0.6"/><rect x="8" y="5" width="4" height="13" rx="1" fill="currentColor" opacity="0.8"/><rect x="14" y="2" width="4" height="16" rx="1" fill="currentColor"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-settings" title="设置">
+      <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.5l.9 2.2 2.3.2 1.5-1.7.9.5-.3 2.3 1.8 1.4 2.2-.6.4.9-1.7 1.5.2 2.3 2.2.9-.5.9-2.3-.3-1.4 1.8.6 2.2-.9.4-1.7-1.5-2.3.2-.9 2.2-.9-.5.3-2.3-1.8-1.4-2.2.6-.4-.9 1.7-1.5-.2-2.3-2.2-.9.5-.9 2.3.3 1.4-1.8-.6-2.2.9-.4z" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.7"/></svg>
+    </button>
+  </div>
+
+  <!-- Status -->
+  <div class="status-label" id="status-label">专注时间</div>
+
+  <!-- Timer ring -->
+  <div class="timer-container">
+    <svg class="timer-ring" viewBox="0 0 260 260">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle class="ring-bg" cx="130" cy="130" r="115"/>
+      <circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="115" filter="url(#glow)"/>
+    </svg>
+    <div class="timer-display">
+      <span class="timer-time" id="timer-time">25:00</span>
+      <span class="timer-sub" id="timer-sub">番茄 #1</span>
+    </div>
+  </div>
+
+  <!-- Pomodoro dots -->
+  <div class="pomo-dots" id="pomo-dots">
+    <span class="dot active"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="ctrl-btn" id="btn-reset" title="重置">
+      <svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11a7 7 0 0112.7-4.1M18 11a7 7 0 01-12.7 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.5 3v4h-4M5.5 19v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="ctrl-btn ctrl-main" id="btn-start" title="开始">
+      <svg class="icon-play" width="28" height="28" viewBox="0 0 28 28"><path d="M8 5.5v17l14-8.5z" fill="currentColor"/></svg>
+      <svg class="icon-pause" width="28" height="28" viewBox="0 0 28 28" style="display:none"><rect x="7" y="5" width="4.5" height="18" rx="1.5" fill="currentColor"/><rect x="16.5" y="5" width="4.5" height="18" rx="1.5" fill="currentColor"/></svg>
+    </button>
+    <button class="ctrl-btn" id="btn-skip" title="跳过">
+      <svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 5l9 6-9 6V5z" fill="currentColor"/><rect x="14" y="5" width="3" height="12" rx="1" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <!-- Settings panel -->
+  <div class="panel-overlay" id="settings-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>设置</h2>
+        <button class="panel-close" id="close-settings">&times;</button>
+      </div>
+      <div class="panel-body">
+        <div class="setting-row">
+          <label>专注时长</label>
+          <div class="stepper">
+            <button class="stepper-btn" data-field="work" data-dir="-1">−</button>
+            <span class="stepper-val" id="val-work">25</span>
+            <button class="stepper-btn" data-field="work" data-dir="1">+</button>
+            <span class="stepper-unit">分钟</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>短休息</label>
+          <div class="stepper">
+            <button class="stepper-btn" data-field="shortBreak" data-dir="-1">−</button>
+            <span class="stepper-val" id="val-shortBreak">5</span>
+            <button class="stepper-btn" data-field="shortBreak" data-dir="1">+</button>
+            <span class="stepper-unit">分钟</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>长休息</label>
+          <div class="stepper">
+            <button class="stepper-btn" data-field="longBreak" data-dir="-1">−</button>
+            <span class="stepper-val" id="val-longBreak">15</span>
+            <button class="stepper-btn" data-field="longBreak" data-dir="1">+</button>
+            <span class="stepper-unit">分钟</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>长休息间隔</label>
+          <div class="stepper">
+            <button class="stepper-btn" data-field="longBreakInterval" data-dir="-1">−</button>
+            <span class="stepper-val" id="val-longBreakInterval">4</span>
+            <button class="stepper-btn" data-field="longBreakInterval" data-dir="1">+</button>
+            <span class="stepper-unit">个番茄</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>声音提醒</label>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-sound" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats panel -->
+  <div class="panel-overlay" id="stats-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>统计</h2>
+        <button class="panel-close" id="close-stats">&times;</button>
+      </div>
+      <div class="panel-body">
+        <div class="stat-cards">
+          <div class="stat-card">
+            <span class="stat-val" id="stat-today-count">0</span>
+            <span class="stat-label">今日番茄</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" id="stat-today-minutes">0</span>
+            <span class="stat-label">今日专注(分钟)</span>
+          </div>
+        </div>
+        <h3 class="stat-section-title">最近 7 天</h3>
+        <div class="stat-chart" id="stat-chart">
+          <div class="chart-bar-group" data-day="0"><div class="chart-bar"></div><span class="chart-label">今天</span></div>
+          <div class="chart-bar-group" data-day="1"><div class="chart-bar"></div><span class="chart-label"></span></div>
+          <div class="chart-bar-group" data-day="2"><div class="chart-bar"></div><span class="chart-label"></span></div>
+          <div class="chart-bar-group" data-day="3"><div class="chart-bar"></div><span class="chart-label"></span></div>
+          <div class="chart-bar-group" data-day="4"><div class="chart-bar"></div><span class="chart-label"></span></div>
+          <div class="chart-bar-group" data-day="5"><div class="chart-bar"></div><span class="chart-label"></span></div>
+          <div class="chart-bar-group" data-day="6"><div class="chart-bar"></div><span class="chart-label"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
